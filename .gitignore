@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.amplify/
+amplify_outputs*
+.local-data.json
+.env*
+!.env.example
+*.log
