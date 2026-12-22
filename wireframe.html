@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교환독서 와이어프레임</title>
+<style>
+:root{
+  --bg:#f1f1ee; --paper:#ffffff; --ink:#222; --sub:#777; --line:#bdbdb6; --soft:#e9e9e4; --soft2:#f5f5f2;
+  --accent:#3b6fd4; --accent-soft:#dbe6fb; --warn:#c2571a;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#17181a; --paper:#222426; --ink:#ececec; --sub:#9a9a9a; --line:#4a4c4f; --soft:#32353a; --soft2:#2a2c2f;
+    --accent:#6f97ec; --accent-soft:#2b3c60; --warn:#e58a53; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;font-size:14px;line-height:1.45}
+header.top{padding:24px 20px 4px;max-width:1500px;margin:0 auto}
+header.top h1{margin:0 0 4px;font-size:20px}
+header.top p{margin:0;color:var(--sub)}
+.stage{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:24px 16px 48px;max-width:1500px;margin:0 auto}
+figure.screen{margin:0;width:320px}
+figcaption{margin-top:10px;color:var(--sub);font-size:12.5px}
+figcaption b{color:var(--ink)}
+.phone{width:320px;height:620px;background:var(--paper);border:2px solid var(--line);border-radius:26px;display:flex;flex-direction:column;overflow:hidden}
+.appbar{padding:14px 16px 10px;border-bottom:1.5px solid var(--line);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.appbar small{font-weight:400;color:var(--sub)}
+.body{flex:1;overflow:auto;padding:14px 16px}
+.tabbar{display:flex;border-top:1.5px solid var(--line)}
+.tabbar div{flex:1;text-align:center;padding:10px 0 12px;font-size:12px;color:var(--sub)}
+.tabbar div.on{color:var(--accent);font-weight:700;box-shadow:inset 0 2px 0 var(--accent)}
+.tabbar i{display:block;width:18px;height:18px;border:1.5px solid currentColor;border-radius:5px;margin:0 auto 3px}
+h3{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600}
+.avatar{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
+.avatar.sm{width:26px;height:26px;font-size:11px}
+.cover{width:100%;aspect-ratio:2/3;background:var(--soft);border:1.5px solid var(--line);border-radius:4px;display:grid;place-items:center;color:var(--sub);font-size:11px}
+.btn{display:block;width:100%;padding:11px;border:1.5px solid var(--ink);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-weight:600;text-align:center;cursor:pointer}
+.btn.fill{background:var(--ink);color:var(--paper)}
+.btn.ghost{border-color:var(--line);color:var(--sub);font-weight:500}
+input.fld{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);font:inherit}
+.badge{display:inline-block;font-size:10.5px;padding:1px 7px;border:1.5px solid var(--warn);color:var(--warn);border-radius:99px;font-weight:600;white-space:nowrap}
+.center{text-align:center}
+.mt{margin-top:14px}.mt2{margin-top:22px}
+.hint{color:var(--sub);font-size:12px}
+.row{display:flex;align-items:center;gap:10px}
+
+/* progress */
+.bar{display:flex;flex:1;touch-action:none;user-select:none;cursor:ew-resize;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;background:var(--soft2)}
+.bar .seg{flex:1;height:22px;border-right:1.5px solid var(--line)}
+.bar .seg:last-child{border-right:0}
+.bar .seg.fill{background:var(--accent);border-right-color:rgba(255,255,255,.6)}
+.bar.ro{cursor:default}.bar.ro .seg{height:12px}
+.scale{display:flex;margin:3px 46px 0 44px;font-size:10.5px;color:var(--sub)}
+.scale span{flex:1;text-align:right}
+.val{width:36px;text-align:right;font-weight:700}
+.me{padding:12px;border:1.5px solid var(--accent);border-radius:10px;background:var(--accent-soft)}
+.chips{display:flex;gap:6px;margin-bottom:14px}
+.chip{flex:1;border:1.5px solid var(--line);background:transparent;border-radius:8px;padding:5px;color:var(--ink);font:inherit;font-size:10.5px;cursor:pointer;position:relative}
+.chip.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+.chip.done::after{content:"✓";position:absolute;top:-6px;right:-4px;background:var(--accent);color:#fff;border-radius:50%;width:16px;height:16px;font-size:10px;display:grid;place-items:center}
+.chip .cover{margin-bottom:3px}
+
+/* grid */
+.grid{display:grid;grid-template-columns:70px repeat(5,1fr);gap:5px;align-items:center}
+.grid .colhd .cover{font-size:9px}
+.who{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px}
+.cell{aspect-ratio:1;border:1.5px solid var(--line);border-radius:6px;background:var(--soft2);padding:0;cursor:default}
+.cell.on{background:var(--accent);border-color:var(--accent)}
+.cell.mine{border-color:var(--accent);cursor:pointer}
+.mineRow{background:var(--accent-soft);border-radius:8px}
+
+/* archive */
+.round{border:1.5px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px}
+.round .hd{display:flex;justify-content:space-between;margin-bottom:8px;font-weight:600;font-size:13px}
+.covers{display:flex;gap:5px}.covers .cover{flex:1}
+.slot{display:flex;gap:10px;align-items:center;padding:6px;border:1.5px dashed var(--line);border-radius:8px;margin-bottom:6px}
+.slot .cover{width:28px;flex:none;font-size:9px}
+.slot.filled{border-style:solid}
+.pin{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.pin i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}
+.pin i.on{background:var(--ink)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys div{border:1.5px solid var(--line);border-radius:8px;padding:9px 0;text-align:center;font-weight:600}
+.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pick button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 0;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.pick button.on{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);background:var(--accent-soft)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>교환독서 웹 · 와이어프레임 (모바일)</h1>
+  <p>6개 화면. 3·4번 화면은 직접 눌러 볼 수 있습니다. (바를 드래그하거나 칸을 탭) · 진행률과 읽음 표가 서로 연동됩니다.</p>
+</header>
+
+<main class="stage">
+
+  <!-- 1. 입장 -->
+  <figure class="screen">
+    <div class="phone">
+      <div class="appbar">교환독서</div>
+      <div class="body" style="display:flex;flex-direction:column;justify-content:center">
+        <div class="center">
+          <div class="cover" style="width:80px;margin:0 auto 18px;aspect-ratio:1">로고</div>
+          <h2 style="margin:0 0 6px;font-size:18px">입장 코드를 입력하세요</h2>
+          <p class="hint" style="margin:0 0 18px">친구들에게 받은 코드를 넣으면 들어갈 수 있어요</p>
+        </div>
+        <input class="fld center" placeholder="입장 코드" aria-label="입장 코드">
+        <div class="btn fill mt">입장</div>
+        <div class="center mt"><span style="color:var(--sub);text-decoration:underline;cursor:pointer">코드 없이 구경만 하기</span></div>
+      </div>
+    </div>
+    <figcaption><b>① 입장 코드</b> · 코드가 있어야 수정 가능. 코드 없이도 "구경만 하기"로 읽기 전용 입장 가능. 한 번 입력하면 기기에 기억.</figcaption>
+  </figure>
+
+  <!-- 2. 이름 + PIN -->
+  <figure class="screen">
+    <div class="phone">
+      <div class="appbar">나는 누구?</div>
+      <div class="body">
+        <h3>내 이름을 선택하세요</h3>
+        <div class="pick" id="pick"></div>
+        <h3 class="mt2">PIN 4자리</h3>
+        <p class="hint" style="margin:-4px 0 0">처음이면 새로 정하고, 이후엔 같은 PIN으로 입장</p>
+        <div class="pin"><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="keys">
+          <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>&nbsp;</div><div>0</div><div>⌫</div>
+        </div>      </div>
+    </div>
+    <figcaption><b>② 이름 선택 + PIN</b> · 계정 로그인 없이 5명 중 내 이름을 고르고 PIN으로 본인 확인. 잊으면 호스트가 초기화.</figcaption>
+  </figure>
+
+  <!-- 3. 탭1 -->
+  <figure class="screen">
+    <div class="phone">
+      <div class="appbar">내 진행 상황 <small>회차 3 · 10.01~</small></div>
+      <div class="body">
+        <h3>지금 읽는 책 선택</h3>
+        <div class="chips" id="chips"></div>
+        <h3>내 진행률</h3>
+        <div class="me">
+          <div class="row">
+            <div class="avatar">나</div>
+            <div class="bar" id="myBar"></div>
+            <div class="val" id="myVal">0</div>
+          </div>
+          <div class="scale"><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div>
+        </div>
+        <p class="hint" style="margin:8px 0 0">바를 드래그해서 칸 단위로 조절 · 100이 되면 읽음 표에 자동 체크</p>
+        <h3 class="mt2" id="othersTitle">친구들 진행률</h3>
+        <div id="others"></div>
+      </div>
+      <div class="tabbar"><div class="on"><i></i>내 진행</div><div><i></i>읽은 책</div><div><i></i>아카이브</div></div>
+    </div>
+    <figcaption><b>③ 탭 1 · 내 진행 상황</b> · 책 칩으로 책을 고르고(기본: 안 끝낸 첫 책), 5칸 바를 드래그. 친구들 진행률은 읽기 전용.</figcaption>
+  </figure>
+
+  <!-- 4. 탭2 -->
+  <figure class="screen">
+    <div class="phone">
+      <div class="appbar">읽은 책 표시 <small>5 × 5</small></div>
+      <div class="body">
+        <div class="grid" id="grid"></div>
+        <p class="hint mt">내 행(파란 테두리)만 눌러서 바꿀 수 있어요. 한 번 탭 = 읽음, 한 번 더 = 취소</p>
+        <p class="hint">읽음 = 진행률 100. 취소하면 진행률은 0으로 돌아가요.</p>
+      </div>
+      <div class="tabbar"><div><i></i>내 진행</div><div class="on"><i></i>읽은 책</div><div><i></i>아카이브</div></div>
+    </div>
+    <figcaption><b>④ 탭 2 · 읽은 책 표시</b> · 행 = 친구, 열 = 책. 남의 행은 눌러도 반응 없음(서버에서도 거부).</figcaption>
+  </figure>
+
+  <!-- 5. 탭3 -->
+  <figure class="screen">
+    <div class="phone">
+      <div class="appbar">아카이브</div>
+      <div class="body">
+        <div class="round">
+          <div class="hd"><span>회차 2</span><span class="hint">2026.07.05 ~ 2026.09.20</span></div>
+          <div class="covers"><div class="cover">책1</div><div class="cover">책2</div><div class="cover">책3</div><div class="cover">책4</div><div class="cover">책5</div></div>
+        </div>
+        <div class="round">
+          <div class="hd"><span>회차 1</span><span class="hint">2026.03.02 ~ 2026.05.28</span></div>
+          <div class="covers"><div class="cover">책1</div><div class="cover">책2</div><div class="cover">책3</div><div class="cover">책4</div><div class="cover">책5</div></div>
+        </div>
+        <div class="round" style="border-style:dashed">
+          <div class="hd"><span>회차 3 <span class="hint">(진행 중)</span></span><span class="badge">호스트</span></div>
+          <div class="hint" style="margin-bottom:8px">종료일을 입력하고 완료하면 이 목록으로 옮겨져요</div>
+          <div class="row"><input class="fld" placeholder="종료일 2026.12.20" aria-label="종료일"><div class="btn" style="width:auto;padding:11px 14px">완료</div></div>
+        </div>
+      </div>
+      <div class="tabbar"><div><i></i>내 진행</div><div><i></i>읽은 책</div><div class="on"><i></i>아카이브</div></div>
+    </div>
+    <figcaption><b>⑤ 탭 3 · 아카이브</b> · 회차별로 표지 5권을 가로 나열하고 기간 표시. 진행 중 회차의 종료 처리는 호스트만.</figcaption>
+  </figure>
+
+  <!-- 6. 호스트: 새 회차 -->
+  <figure class="screen">
+    <div class="phone">
+      <div class="appbar">새 회차 만들기 <span class="badge">호스트</span></div>
+      <div class="body">
+        <h3>책 검색 (API)</h3>
+        <input class="fld" placeholder="제목 또는 저자로 검색" aria-label="책 검색">
+        <div class="slot mt" style="border-style:solid">
+          <div class="cover">표지</div>
+          <div style="flex:1"><div style="font-weight:600;font-size:13px">검색 결과 제목</div><div class="hint">저자 · 출판사</div></div>
+          <div class="badge" style="border-color:var(--accent);color:var(--accent)">추가</div>
+        </div>
+        <h3 class="mt2">이번 회차 책 (3 / 5)</h3>
+        <div class="slot filled"><div class="cover">1</div><span>책 제목 1</span></div>
+        <div class="slot filled"><div class="cover">2</div><span>책 제목 2</span></div>
+        <div class="slot filled"><div class="cover">3</div><span>책 제목 3</span></div>
+        <div class="slot"><div class="cover">4</div><span class="hint">비어 있음</span></div>
+        <div class="slot"><div class="cover">5</div><span class="hint">비어 있음</span></div>
+        <h3 class="mt">시작일</h3>
+        <input class="fld" placeholder="2026.12.17" aria-label="시작일">
+        <div class="btn fill mt">회차 시작 (5권 필요)</div>
+      </div>
+    </div>
+    <figcaption><b>⑥ 호스트 · 새 회차</b> · 책 5권을 검색해서 채우고 시작일을 정하면 회차 시작. 호스트 메뉴는 호스트에게만 보임.</figcaption>
+  </figure>
+
+</main>
+
+<script>
+const USERS=['나','민지','서준','하은','지호'];
+const BOOKS=5;
+// P[user][book] = 0..100 (읽음 = 100)
+const P=[[100,60,0,0,0],[100,100,40,0,0],[100,20,0,0,0],[100,100,100,20,0],[60,0,0,0,0]];
+let sel=P[0].findIndex(v=>v<100); if(sel<0) sel=0;
+
+const $=id=>document.getElementById(id);
+
+function segs(v,ro){
+  return Array.from({length:5},(_,i)=>`<div class="seg ${(i+1)*20<=v?'fill':''}"></div>`).join('');
+}
+
+function renderT1(){
+  $('chips').innerHTML=Array.from({length:BOOKS},(_,b)=>
+    `<button class="chip ${b===sel?'on':''} ${P[0][b]===100?'done':''}" data-b="${b}" aria-label="책 ${b+1} 선택"><div class="cover">책${b+1}</div>${b+1}번</button>`).join('');
+  $('myBar').innerHTML=segs(P[0][sel]);
+  $('myVal').textContent=P[0][sel];
+  $('othersTitle').textContent=`친구들 진행률 · 책 ${sel+1}`;
+  $('others').innerHTML=[1,2,3,4].map(u=>
+    `<div class="row" style="margin-bottom:8px"><div class="avatar sm">${USERS[u][0]}</div><span style="width:34px;font-size:12px">${USERS[u]}</span><div class="bar ro">${segs(P[u][sel])}</div><div class="val" style="font-size:12px">${P[u][sel]}</div></div>`).join('');
+}
+
+function renderT2(){
+  let h='<div></div>'+Array.from({length:BOOKS},(_,b)=>`<div class="colhd"><div class="cover">책${b+1}</div></div>`).join('');
+  USERS.forEach((n,u)=>{
+    h+=`<div class="who ${u===0?'mineRow':''}"><div class="avatar sm">${n[0]}</div>${n}</div>`;
+    for(let b=0;b<BOOKS;b++){
+      const on=P[u][b]===100;
+      h+=`<button class="cell ${on?'on':''} ${u===0?'mine':''}" data-u="${u}" data-b="${b}" aria-label="${n} 책${b+1} ${on?'읽음':'안 읽음'}" ${u===0?'':'tabindex="-1"'}></button>`;
+    }
+  });
+  $('grid').innerHTML=h;
+}
+
+function renderAll(){renderT1();renderT2();}
+
+// 탭1: 책 선택
+$('chips').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(!c) return;
+  sel=+c.dataset.b; renderT1();
+});
+// 탭1: 드래그 바
+const bar=$('myBar');
+function valFromX(x){
+  const r=bar.getBoundingClientRect();
+  const k=Math.ceil(((x-r.left)/r.width)*5);
+  return Math.max(1,Math.min(5,k))*20;
+}
+bar.addEventListener('pointerdown',e=>{
+  bar.setPointerCapture(e.pointerId);
+  let v=valFromX(e.clientX);
+  if(v===P[0][sel]) v-=20;            // 같은 칸을 다시 탭하면 한 칸 줄이기
+  P[0][sel]=v; renderAll();
+});
+bar.addEventListener('pointermove',e=>{
+  if(!bar.hasPointerCapture(e.pointerId)) return;
+  const v=valFromX(e.clientX);
+  if(v!==P[0][sel]){P[0][sel]=v;renderAll();}
+});
+// 탭2: 내 행만 토글
+$('grid').addEventListener('click',e=>{
+  const c=e.target.closest('.cell'); if(!c||c.dataset.u!=='0') return;
+  const b=+c.dataset.b;
+  P[0][b]=P[0][b]===100?0:100; renderAll();
+});
+// 화면2: 이름 선택
+function renderPick(sel2){
+  $('pick').innerHTML=USERS.map((n,i)=>`<button class="${i===sel2?'on':''}" data-i="${i}"><div class="avatar">${n[0]}</div>${n}</button>`).join('');
+}
+renderPick(0);
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) renderPick(+b.dataset.i);});
+
+renderAll();
+</script>
+</body>
+</html>
