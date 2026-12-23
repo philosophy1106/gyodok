@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from 'vitest';
 import { handle, type Store } from '../amplify/functions/api/core';
+import { readSecret } from '../amplify/functions/api/secrets';
 import type { AppState } from '../src/types';
 import { memoryStore } from './localApi';
 
@@ -85,4 +86,12 @@ test('PIN을 초기화하면 이전 로그인이 풀리고 새 PIN을 정할 수
   await call('resetPin', { memberId: 'm2' }, host);
   await expect(call('updateProfile', { name: 'x' }, old)).rejects.toMatchObject({ status: 401 });
   await expect(login('m2', '9999')).resolves.toBeTruthy();
+});
+
+test('비밀값이 등록되지 않으면 로그인을 막는다', async () => {
+  const missing = readSecret('<value will be resolved during runtime>');
+  expect(missing).toBe('');
+  const request = { body: { action: 'checkCode', code: '' }, ip: '1.1.1.1' };
+  await expect(handle(request, store, { ...config, entryCode: missing })).rejects.toMatchObject({ status: 500 });
+  await expect(handle(request, store, { ...config, sessionSecret: missing })).rejects.toMatchObject({ status: 500 });
 });
