@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-AWS 없이 바로 실행된다. 입장 코드는 `gyodok`이고, 데이터는 `.local-data.json`에 저장된다. 이 파일을 지우고 다시 실행하면 처음 상태가 된다.
+AWS 없이 바로 실행된다. 로컬 입장 코드는 `local-dev`이고, 데이터는 `.local-data.json`에 저장된다. 이 파일을 지우고 다시 실행하면 처음 상태가 된다.
 입장 코드나 카카오 키를 바꾸려면 `.env.example`을 `.env.local`로 복사해서 고친다.
 
 ```sh
@@ -35,7 +35,7 @@ npm run typecheck
 
    | 이름 | 값 |
    | --- | --- |
-   | `ENTRY_CODE` | 친구들에게 알려 줄 입장 코드. 추측하기 어렵게 정한다 |
+   | `ENTRY_CODE` | 친구들에게 알려 줄 입장 코드. 추측하기 어려운 새 값으로 정한다. 저장소의 어떤 파일에도 적지 않는다 |
    | `SESSION_SECRET` | 긴 무작위 문자열. `node -e "console.log(crypto.randomBytes(32).toString('hex'))"` |
    | `KAKAO_REST_API_KEY` | [카카오 디벨로퍼스](https://developers.kakao.com)의 REST API 키. 아직 없으면 `none` |
 

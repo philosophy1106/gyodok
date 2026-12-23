@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
       react(),
       localApi(
         {
-          entryCode: env.ENTRY_CODE || 'gyodok',
+          entryCode: env.ENTRY_CODE || 'local-dev',
           sessionSecret: 'local-development-only',
           kakaoKey: env.KAKAO_REST_API_KEY,
         },
