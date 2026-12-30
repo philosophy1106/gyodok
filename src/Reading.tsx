@@ -117,7 +117,7 @@ export function ReadGrid({ state, me, onChange }: Props) {
           ))}
         </tbody>
       </table>
-      {me && <p className="hint">내 줄을 누르면 읽음, 한 번 더 누르면 취소돼요. 취소하면 진행률은 0이 돼요.</p>}
+      {me && <p className="hint">내 줄을 누르면 읽음, 한 번 더 누르면 취소돼요.<br />취소하면 진행률은 0이 돼요.</p>}
     </>
   );
 }
