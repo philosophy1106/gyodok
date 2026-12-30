@@ -3,7 +3,7 @@ import { defineFunction, secret } from '@aws-amplify/backend';
 export const api = defineFunction({
   name: 'api',
   entry: './handler.ts',
-  runtime: 22,
+  runtime: 24,
   timeoutSeconds: 10,
   memoryMB: 512,
   environment: {

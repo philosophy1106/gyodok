@@ -41,7 +41,7 @@ AWS를 직접 써 보며 배우는 것도 이 프로젝트의 목적입니다.
 | 영역 | 기술 |
 | --- | --- |
 | 화면 | React 19, TypeScript, Vite |
-| 서버 | AWS Lambda (Node.js 22, TypeScript), API Gateway |
+| 서버 | AWS Lambda (Node.js 24, TypeScript), API Gateway |
 | 데이터 | DynamoDB |
 | 배포 | AWS Amplify Gen 2 (GitHub에 푸시하면 자동 배포) |
 | 외부 API | 카카오 도서 검색 |
